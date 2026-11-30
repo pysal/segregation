@@ -265,6 +265,8 @@ def simulate_systematic_randomization(
 
     Reference: :cite:`allen2015more`
     """
+    # Work on a copy so the caller's dataframe is not mutated below
+    df = df.copy()
     if groups:
         if not total and verbose:
             warn(

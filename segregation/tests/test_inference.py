@@ -1,3 +1,5 @@
+import warnings
+
 import geopandas as gpd
 import numpy as np
 import pandas as pd
@@ -171,3 +173,63 @@ class TestInference:
             iterations_under_null=50,
         )
         np.testing.assert_almost_equal(res.est_sim.mean(), 0.0, decimal=2)
+
+
+class TestSimulatorNoMutation:
+    """Simulators must not mutate the caller's dataframe."""
+
+    def test_systematic_randomization_single_group(self):
+        from segregation.inference import simulate_systematic_randomization
+
+        df = pd.DataFrame({"group": [10, 20, 30, 40], "total": [100, 100, 100, 100]})
+        before = list(df.columns)
+        out = simulate_systematic_randomization(df, group="group", total="total")
+        assert list(df.columns) == before
+        assert "other_group_pop" in out.columns
+
+    def test_systematic_randomization_multigroup_no_total(self):
+        from segregation.inference import simulate_systematic_randomization
+
+        df = pd.DataFrame({"a": [10, 20, 30], "b": [5, 5, 5]})
+        before = list(df.columns)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            out = simulate_systematic_randomization(df, groups=["a", "b"])
+        assert list(df.columns) == before
+        assert "total" in out.columns
+
+    def test_systematic_randomization_multigroup_does_not_overwrite_total(self):
+        from segregation.inference import simulate_systematic_randomization
+
+        df = pd.DataFrame({"a": [10, 20, 30], "b": [5, 5, 5], "total": [999, 999, 999]})
+        expected = df["total"].copy()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            simulate_systematic_randomization(df, groups=["a", "b"], total="total")
+        np.testing.assert_array_equal(df["total"], expected)
+
+    def test_systematic_randomization_geodataframe(self):
+        from segregation.inference import simulate_systematic_randomization
+
+        gdf = gpd.GeoDataFrame(
+            {"group": [10, 20, 30, 40], "total": [100, 100, 100, 100]},
+            geometry=gpd.points_from_xy(range(4), range(4)),
+        )
+        before = list(gdf.columns)
+        out = simulate_systematic_randomization(gdf, group="group", total="total")
+        assert list(gdf.columns) == before
+        assert isinstance(out, gpd.GeoDataFrame)
+
+    def test_systematic_geo_permutation(self):
+        from segregation.inference import simulate_systematic_geo_permutation
+
+        gdf = gpd.GeoDataFrame(
+            {"group": [10, 20, 30, 40], "total": [100, 100, 100, 100]},
+            geometry=gpd.points_from_xy(range(4), range(4)),
+        )
+        before = list(gdf.columns)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            out = simulate_systematic_geo_permutation(gdf, group="group", total="total")
+        assert list(gdf.columns) == before
+        assert isinstance(out, gpd.GeoDataFrame)
