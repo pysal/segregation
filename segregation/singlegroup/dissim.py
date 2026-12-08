@@ -97,6 +97,17 @@ class Dissim(SingleGroupIndex, SpatialImplicitIndex):
 
     Notes
     -----
+    The index is defined as
+
+    .. math::
+        D = \\sum_{i=1}^{n} \\frac{t_i \\left| p_i - P \\right|}{2 T P (1 - P)}
+
+    where :math:`x_i` and :math:`t_i` are the group and total population of
+    unit :math:`i`, :math:`p_i = x_i / t_i` is the group share in unit
+    :math:`i`, :math:`T = \\sum_i t_i` and :math:`P = \\sum_i x_i / T` is the
+    group share in the whole study area. It ranges from 0 (even distribution)
+    to 1 (complete segregation).
+
     Based on Massey, Douglas S., and Nancy A. Denton. "The dimensions of
     residential segregation." Social forces 67.2 (1988): 281-315.
 

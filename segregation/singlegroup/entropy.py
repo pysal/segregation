@@ -103,6 +103,23 @@ class Entropy(SingleGroupIndex, SpatialImplicitIndex):
 
     Notes
     -----
+    The index is defined as
+
+    .. math::
+        H = \\sum_{i=1}^{n} \\frac{t_i (E - E_i)}{E T}
+
+    where
+
+    .. math::
+        E = P \\ln \\frac{1}{P} + (1 - P) \\ln \\frac{1}{1 - P}, \\qquad
+        E_i = p_i \\ln \\frac{1}{p_i} + (1 - p_i) \\ln \\frac{1}{1 - p_i}
+
+    are the entropy of the whole study area and of unit :math:`i`,
+    :math:`t_i` is the total population of unit :math:`i`,
+    :math:`T = \\sum_i t_i`, :math:`p_i` is the group share in unit :math:`i`
+    and :math:`P` is the group share in the whole study area. Units with
+    :math:`p_i` equal to 0 or 1 contribute :math:`E_i = 0`.
+
     Based on Massey, Douglas S., and Nancy A. Denton. "The dimensions of
     residential segregation." Social forces 67.2 (1988): 281-315.
 

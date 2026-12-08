@@ -91,6 +91,15 @@ class Isolation(SingleGroupIndex, SpatialImplicitIndex):
 
     Notes
     -----
+    The index is defined as
+
+    .. math::
+        {}_x P_x^* = \\sum_{i=1}^{n} \\frac{x_i}{X} \\frac{x_i}{t_i}
+
+    where :math:`x_i` and :math:`t_i` are the group and total population of
+    unit :math:`i` and :math:`X = \\sum_i x_i`. It is the share of the group
+    in the unit of an average member of the group.
+
     Based on Massey, Douglas S., and Nancy A. Denton. "The dimensions of
     residential segregation." Social forces 67.2 (1988): 281-315.
 
