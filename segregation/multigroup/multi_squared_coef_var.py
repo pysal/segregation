@@ -1,4 +1,4 @@
-"""Multigroup Squared Coeficient of Variation index."""
+"""Multigroup Squared Coefficient of Variation index."""
 
 __author__ = (
     "Renan X. Cortes <renanc@ucr.edu>, "

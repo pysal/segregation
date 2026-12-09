@@ -33,7 +33,7 @@ def compute_multiscalar_profile(
     gdf : geopandas.GeoDataFrame
         geodataframe with rows as observations and columns as population
         variables. Note that if using a network distance, the coordinate
-        system for this gdf should be 4326. If using euclidian distance,
+        system for this gdf should be 4326. If using euclidean distance,
         this must be projected into planar coordinates like state plane or UTM.
     segregation_index : SpatialImplicit SegregationIndex Class
         a class from the library such as MultiInformationTheory, or MinMax
