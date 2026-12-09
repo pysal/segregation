@@ -117,7 +117,7 @@ def _infer_segregation(
     aux = str(type(seg_class))
     _class_name = aux[
         1 + aux.rfind(".") : -2
-    ]  # 'rfind' finds the last occurence of a pattern in a string
+    ]  # 'rfind' finds the last occurrence of a pattern in a string
 
     Estimates_Stars = simulate_null(
         iterations=iterations_under_null,
@@ -413,7 +413,7 @@ def _compare_segregation(
     aux = str(type(seg_class_1))
     _class_name = aux[
         1 + aux.rfind(".") : -2
-    ]  # 'rfind' finds the last occurence of a pattern in a string
+    ]  # 'rfind' finds the last occurrence of a pattern in a string
 
     data_1 = seg_class_1.data.copy()
     data_2 = seg_class_2.data.copy()
@@ -545,7 +545,7 @@ class TwoValueTest:
         Randomly assign each spatial unit to a region then recalculate segregation
         indices and take their difference. Repeat this process `iterations` times
         to generate a reference distribution. Then test the observed difference
-        aginst this distribution.
+        against this distribution.
 
         * ``bootstrap``:
         Use bootstrap resampling to generate distributions of each segregation index in

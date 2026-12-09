@@ -107,6 +107,13 @@ lint.ignore = [
 ]
 include = ["*.py", "*.ipynb"]
 
+[tool.codespell]
+skip = "./docs/notebooks/04_multiscalar_example.ipynb"
+ignore-regex = "[A-Za-z0-9+/\\\\]{100,}"
+ignore-words-list = [
+    "PARD",
+]
+
 [tool.coverage.run]
 source = ["./segregation"]
 

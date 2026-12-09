@@ -73,7 +73,7 @@ def _global_distortion(
         distance_matrix=distance_matrix,
     )
 
-    #  this yeilds distortion coefficients
+    #  this yields distortion coefficients
     aux = aux.groupby("observation").sum()[["divergence"]]
 
     N = None

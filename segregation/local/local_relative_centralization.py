@@ -86,7 +86,7 @@ class LocalRelativeCentralization(MultiGroupIndex, SpatialExplicitIndex):
         list of columns on dataframe holding population totals for each group
     w : libpysal.W, optional
         lipysal spatial weights object used to define a local neighborhood.
-        If none is passed, a KNN ojbect with k=5 will be used
+        If none is passed, a KNN object with k=5 will be used
     network : pandarm.Network
         pandarm Network object representing the study area
     distance : int

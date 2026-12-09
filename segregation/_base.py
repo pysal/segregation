@@ -232,7 +232,7 @@ class SpatialExplicitIndex:
         """Initialize spatially explicit index."""
         if not isinstance(self.data, gpd.GeoDataFrame):
             raise TypeError(
-                "`data` must be a geopanads.GeoDataFrame with a vaild geometry column"
+                "`data` must be a geopanads.GeoDataFrame with a valid geometry column"
             )
         if self.data.crs.is_geographic:
             warn(
