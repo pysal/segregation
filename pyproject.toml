@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "setuptools_scm[toml]>=6.2"]
+requires = ["setuptools>=77.0", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools_scm]
@@ -13,16 +13,12 @@ authors = [
     { name = "Serge Rey", email = "sjsrey@gmail.com" },
 ]
 maintainers = [{ name = "pysal contributors" }]
-license = { text = "BSD 3-Clause" }
+license = "BSD-3-Clause"
+license-files = ["LICENSE.txt"]
 description = "Analytics for spatial and non-spatial segregation in Python."
 keywords = ["segregation, spatial analysis, demographics, population"]
-readme = { text = """\
-Segregation Measurement, Inferential Statistics, and Decomposition Analysis"
-
-""", content-type = "text/x-rst" }
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: BSD License",
     "Operating System :: OS Independent",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: GIS",
@@ -44,6 +40,15 @@ dependencies = [
     "seaborn",
     "tqdm",
 ]
+
+
+
+[project.readme]
+text = """\
+Segregation Measurement, Inferential Statistics, and Decomposition Analysis"
+
+"""
+content-type = "text/x-rst"
 
 [project.urls]
 Home = "https://github.com/pysal/segregation/"
