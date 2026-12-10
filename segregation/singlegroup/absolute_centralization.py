@@ -86,7 +86,22 @@ def _absolute_centralization(
             "lower than the total population of the units."
         )
 
-    area = np.array(data.area)
+    if data.crs is not None and data.crs.is_geographic:
+        geod = data.crs.get_geod()
+        if geod is not None:
+            area = np.array(
+                [
+                    np.nan
+                    if geom is None
+                    else abs(geod.geometry_area_perimeter(geom)[0])
+                    for geom in data.geometry
+                ],
+                dtype=float,
+            )
+        else:
+            area = np.array(data.to_crs(data.estimate_utm_crs()).area)
+    else:
+        area = np.array(data.area)
 
     c_lons = np.array(data.centroid.x)
     c_lats = np.array(data.centroid.y)
