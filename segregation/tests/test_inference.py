@@ -1,7 +1,9 @@
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import pytest
 from libpysal.examples import load_example
+from scipy import stats
 
 from segregation.inference import SingleValueTest, TwoValueTest
 from segregation.multigroup import MultiDissim
@@ -9,6 +11,41 @@ from segregation.singlegroup import Dissim
 
 
 class TestInference:
+    @pytest.mark.parametrize("null_approach", ["random_label", "bootstrap"])
+    def test_comparative_tails(self, null_approach):
+        data = gpd.GeoDataFrame(
+            {
+                "even": [45, 52, 48, 54, 50, 47, 51, 53],
+                "clustered": [5, 8, 6, 2, 90, 92, 93, 95],
+                "total": [100] * 8,
+            },
+            geometry=gpd.points_from_xy(range(8), [0] * 8),
+        )
+        less = Dissim(data, "even", "total")
+        more = Dissim(data, "clustered", "total")
+        options = {
+            "null_approach": null_approach,
+            "iterations_under_null": 32,
+            "n_jobs": 1,
+        }
+
+        for tail_options in ({}, {"two_tailed": False}):
+            np.random.seed(123)
+            result = TwoValueTest(less, more, **options, **tail_options)
+            if null_approach == "random_label":
+                upper = (result.est_sim > result.est_point_diff).mean()
+                lower = (result.est_sim < result.est_point_diff).mean()
+            else:
+                first, second = result.est_sim
+                t = (first.mean() - second.mean()) / np.hypot(
+                    np.std(first), np.std(second)
+                )
+                upper, lower = stats.t.sf(t, 31), stats.t.cdf(t, 31)
+            # The first index is smaller, so the right tail is the larger one.
+            assert upper > 0.5
+            expected = upper if tail_options else 2 * min(upper, lower)
+            assert result.p_value == pytest.approx(expected)
+
     def test(self):
         groups_list = ["WHITE", "BLACK", "ASIAN", "HISP"]
         s_map = gpd.read_file(load_example("Sacramento1").get_path("sacramentot2.shp"))

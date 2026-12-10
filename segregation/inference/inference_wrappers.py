@@ -308,6 +308,7 @@ def _compare_segregation(
     index_kwargs_2,
     n_jobs,
     backend,
+    two_tailed=True,
 ):
     """Perform inference comparison for a two segregation measures.
 
@@ -363,11 +364,14 @@ def _compare_segregation(
         extra parameters to pass to segregation index 1.
     index_kwargs_2 : dict, optional
         extra parameters to pass to segregation index 2.
+    two_tailed : bool, optional
+        If False, use a right-tailed test of whether the first index is greater
+        than the second. The default is a two-tailed test.
 
     Attributes
     ----------
     p_value : float
-        Two-Tailed p-value
+        P-value for the selected alternative.
     est_sim : numpy array
         Estimates of the segregation measure differences under the null hypothesis
     est_point_diff : float
@@ -384,6 +388,8 @@ def _compare_segregation(
     dynamics in Mexico." Spatial Economic Analysis 5.3 (2010): 277-298.
 
     """
+    if not isinstance(two_tailed, bool):
+        raise TypeError("two_tailed is not a boolean object")
     if not index_kwargs_1:
         index_kwargs_1 = {}
     if not index_kwargs_2:
@@ -441,7 +447,10 @@ def _compare_segregation(
             np.std(boot1) ** 2 + np.std(boot2) ** 2
         )
         # p-value from <https://docs.scipy.org/doc/scipy/reference/tutorial/stats.html>
-        p_value = stats.t.sf(np.abs(tt), iterations - 1) * 2
+        if two_tailed:
+            p_value = stats.t.sf(np.abs(tt), iterations - 1) * 2
+        else:
+            p_value = stats.t.sf(tt, iterations - 1)
         estimates = (boot1, boot2)
         return p_value, estimates, point_estimation, _class_name
 
@@ -517,12 +526,13 @@ def _compare_segregation(
     if len(estimates) < iterations:
         warnings.warn("Some observations were removed for NA values", stacklevel=2)
 
-    # Two-Tailed p-value
-    # Obs.: the null distribution can be located far from zero. Therefore, this is
-    # the appropriate way to calculate the two tailed p-value.
-    aux1 = (point_estimation < estimates).sum()
-    aux2 = (point_estimation > estimates).sum()
-    p_value = 2 * np.array([aux1, aux2]).min() / len(estimates)
+    upper = (estimates > point_estimation).sum()
+    if two_tailed:
+        # The null distribution need not be centered on zero.
+        lower = (estimates < point_estimation).sum()
+        p_value = 2 * min(upper, lower) / len(estimates)
+    else:
+        p_value = upper / len(estimates)
 
     return p_value, estimates, point_estimation, _class_name
 
@@ -586,11 +596,15 @@ class TwoValueTest:
         extra parameters to pass to segregation index 1.
     index_kwargs_2 : dict, optional
         extra parameters to pass to segregation index 2.
+    two_tailed : bool, optional
+        If False, test whether the first segregation index is greater than the
+        second. Swap the two indexes to test the opposite direction. Defaults
+        to True, which tests for a difference in either direction.
 
     Attributes
     ----------
     p_value : float
-        Two-Tailed p-value
+        P-value for the selected alternative.
     est_sim : numpy array
         Estimates of the segregation measure differences under the null hypothesis
     est_point_diff : float
@@ -621,6 +635,7 @@ class TwoValueTest:
         backend="loky",
         index_kwargs_1=None,
         index_kwargs_2=None,
+        two_tailed=True,
     ):
         aux = _compare_segregation(
             seg_class_1,
@@ -631,6 +646,7 @@ class TwoValueTest:
             backend=backend,
             index_kwargs_1=index_kwargs_1,
             index_kwargs_2=index_kwargs_2,
+            two_tailed=two_tailed,
         )
 
         self.p_value = aux[0]
