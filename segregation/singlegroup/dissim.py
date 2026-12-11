@@ -52,7 +52,7 @@ def _dissim(data, group_pop_var, total_pop_var):
     P = x.sum() / T
 
     # If a unit has zero population, the group of interest frequency is zero
-    pi = np.where(t == 0, 0, x / t)
+    pi = np.divide(x, t, out=np.zeros_like(t, dtype=float), where=t != 0)
 
     D = ((t * abs(pi - P)) / (2 * T * P * (1 - P))).sum()
 
