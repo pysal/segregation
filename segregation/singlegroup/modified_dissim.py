@@ -45,9 +45,9 @@ def _modified_dissim(
         this is set to the number of CPUs available
     backend : str {'loky', 'threading'}
         backend to pass into joblib's Parallel constructor. Default is "threading"
-    seed : int
-        random seed passed to np.random inside the parallelization constructor to return
-        consistent results
+    seed : int, optional
+        Random seed used to draw one independent seed per iteration, so the
+        result is reproducible. If None (default), results vary between runs.
 
     Returns
     ----------
@@ -65,9 +65,6 @@ def _modified_dissim(
     Reference: :cite:`carrington1997measuring`.
     """
 
-    # is there a better practice for this? I think joblib will fail if None passed
-    if not seed:
-        seed = np.random.randint(0, 10e6)
     if n_jobs == -1:
         n_jobs = multiprocessing.cpu_count()
     if type(iterations) is not int:
@@ -83,14 +80,18 @@ def _modified_dissim(
 
     p_null = x.sum() / t.sum()
 
+    # one independent seed per iteration, so the simulations are not identical
+    seeds = np.random.default_rng(seed).integers(0, 2**32 - 1, size=iterations)
+
     def _gen_estimate(i):
         data = i[0].copy()
         p = i[1]
-        np.random.seed(i[2])
+        # a local generator is thread-safe, unlike the global np.random state
+        rng = np.random.default_rng(i[2])
         # generate synthetic population by drawing from a binomial distribution
         # in each unit with n_draws == the total population and
         # P(group_pop)= the total regional proportion
-        freq_sim = np.random.binomial(
+        freq_sim = rng.binomial(
             n=data[total_pop_var].astype(int).values,
             p=p,
         )
@@ -105,7 +106,7 @@ def _modified_dissim(
                 (
                     data.copy(),
                     p_null,
-                    seed,
+                    seeds[i],
                 )
             )
             for i in range(iterations)
@@ -149,6 +150,9 @@ class ModifiedDissim(SingleGroupIndex, SpatialImplicitIndex):
         type of decay function to apply. Options include
     precompute : bool
         Whether to precompute the pandarm Network object
+    seed : int, optional
+        Random seed for the simulations, so the result is reproducible.
+        If None (default), results vary between runs.
 
     Attributes
     ----------
@@ -180,6 +184,7 @@ class ModifiedDissim(SingleGroupIndex, SpatialImplicitIndex):
         precompute=None,
         n_jobs=-1,
         backend="threading",
+        seed=None,
         **kwargs,  # noqa: ARG002 - Unused method argument - fails multiple tests
     ):
         """Init."""
@@ -196,6 +201,7 @@ class ModifiedDissim(SingleGroupIndex, SpatialImplicitIndex):
             iterations,
             backend=backend,
             n_jobs=n_jobs,
+            seed=seed,
         )
 
         self.statistic = aux[0]
