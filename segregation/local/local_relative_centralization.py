@@ -58,10 +58,8 @@ def _local_relative_centralization(data, group_pop_var, total_pop_var, W=None, k
     local_RCEs = np.empty(len(data))
 
     for i in range(len(data)):
-        x = list(W.neighbors.values())[i]
-        x.append(
-            list(W.neighbors.keys())[i]
-        )  # Append in the end the current unit i inside the local context
+        # Positions of the neighbors of unit i, with unit i itself at the end
+        x = [W.id2i[j] for j in W.neighbors[W.id_order[i]]] + [i]
 
         local_data = data.iloc[x, :].copy()
 
