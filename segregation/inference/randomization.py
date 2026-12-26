@@ -198,7 +198,8 @@ def simulate_evenness(
     totals, but will include variation in the regional totals for each group
     """
     df = df.copy()
-    if df.geometry.name:
+    geoms = None
+    if isinstance(df, gpd.GeoDataFrame):
         geoms = df[df.geometry.name].values
         crs = df.crs
     if group:
@@ -215,7 +216,7 @@ def simulate_evenness(
 
         simul = [list(np.random.multinomial(i, global_prob_vector)) for i in t]
         output = pd.DataFrame(simul, columns=groups)
-    if geoms:
+    if geoms is not None:
         return gpd.GeoDataFrame(output, geometry=geoms, crs=crs)
 
     return output
