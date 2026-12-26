@@ -41,7 +41,7 @@ def _conprof(data, group_pop_var, total_pop_var, m=1000):
     Reference: :cite:`hong2014measuring`.
     """
     if type(m) is not int:
-        raise TypeError("m must be a string.")
+        raise TypeError("m must be an integer.")
 
     if m < 2:
         raise ValueError("m must be greater than 1.")
@@ -94,6 +94,9 @@ class ConProf(SingleGroupIndex, SpatialImplicitIndex):
         type of decay function to apply. Options include
     precompute : bool
         Whether to precompute the pandarm Network object
+    m : int
+        Number of thresholds between 0 and 1 at which the profile is evaluated.
+        Default is 1000.
 
     Attributes
     ----------
@@ -122,6 +125,7 @@ class ConProf(SingleGroupIndex, SpatialImplicitIndex):
         decay=None,
         function="triangular",
         precompute=None,
+        m=1000,
         **kwargs,  # noqa: ARG002 - Unused method argument - fails multiple tests
     ):
         """Init."""
@@ -131,7 +135,7 @@ class ConProf(SingleGroupIndex, SpatialImplicitIndex):
             SpatialImplicitIndex.__init__(
                 self, w, network, distance, decay, function, precompute
             )
-        aux = _conprof(self.data, self.group_pop_var, self.total_pop_var)
+        aux = _conprof(self.data, self.group_pop_var, self.total_pop_var, m=m)
 
         self.statistic = aux[0]
         self.grid = aux[1]
