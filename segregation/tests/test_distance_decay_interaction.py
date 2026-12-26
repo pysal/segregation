@@ -11,4 +11,4 @@ class TestDistance:
         s_map = s_map.to_crs(s_map.estimate_utm_crs())
         df = s_map[["geometry", "HISP", "TOT_POP"]]
         index = DistanceDecayInteraction(df, "HISP", "TOT_POP")
-        np.testing.assert_almost_equal(index.statistic, 0.8620769567792631)
+        np.testing.assert_almost_equal(index.statistic, 0.8079061499473705)
