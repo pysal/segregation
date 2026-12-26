@@ -77,7 +77,7 @@ def _distance_decay_interaction(
 
     c = 1 - dist.copy()  # proximity matrix
 
-    Pij = np.multiply(c, t) / np.sum(np.multiply(c, t), axis=1)
+    Pij = np.multiply(c, t) / np.sum(np.multiply(c, t), axis=1, keepdims=True)
 
     DDxPy = (x / X * np.nansum(np.multiply(Pij, y / t), axis=1)).sum()
 

@@ -74,7 +74,7 @@ def _distance_decay_isolation(data, group_pop_var, total_pop_var, alpha=0.6, bet
 
     c = 1 - dist.copy()  # proximity matrix
 
-    Pij = np.multiply(c, t) / np.sum(np.multiply(c, t), axis=1)
+    Pij = np.multiply(c, t) / np.sum(np.multiply(c, t), axis=1, keepdims=True)
 
     DDxPx = (
         np.array(x / X) * np.nansum(np.multiply(Pij, np.array(x / t)), axis=1)
