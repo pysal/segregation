@@ -91,6 +91,11 @@ class Atkinson(SingleGroupIndex, SpatialImplicitIndex):
         type of decay function to apply. Options include
     precompute : bool
         Whether to precompute the pandarm Network object
+    b : float
+        Shape parameter of the index, between 0 and 1 (default 0.5). Values
+        below 0.5 weight units where the group is under-represented more
+        heavily, and values above 0.5 weight units where it is
+        over-represented more heavily.
 
     Attributes
     ----------
@@ -118,6 +123,7 @@ class Atkinson(SingleGroupIndex, SpatialImplicitIndex):
         decay=None,
         precompute=None,
         function="triangular",
+        b=0.5,
         **kwargs,  # noqa: ARG002 - Unused method argument - fails test_batch_compute.py::test_batch_single
     ):
         """Init."""
@@ -126,7 +132,7 @@ class Atkinson(SingleGroupIndex, SpatialImplicitIndex):
             SpatialImplicitIndex.__init__(
                 self, w, network, distance, decay, function, precompute
             )
-        aux = _atkinson(self.data, self.group_pop_var, self.total_pop_var)
+        aux = _atkinson(self.data, self.group_pop_var, self.total_pop_var, b=b)
 
         self.statistic = aux[0]
         self.data = aux[1]
