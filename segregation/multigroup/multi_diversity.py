@@ -57,7 +57,8 @@ def _multi_diversity(data, groups, normalized=False):
 
     Pk = df.sum(axis=0) / df.sum()
 
-    E = -(Pk * np.log(Pk)).sum()
+    # nansum: a group with no population adds nothing (0 * log(0) = 0)
+    E = -np.nansum(Pk * np.log(Pk))
 
     if normalized:
         K = df.shape[1]

@@ -55,7 +55,8 @@ def _multi_squared_coefficient_of_variation(data, groups):
     )  # Replace NaN from zerodivision when unit has no population
     Pk = df.sum(axis=0) / df.sum()
 
-    C = ((ti[:, None] * (pik - Pk) ** 2) / (T * (K - 1) * Pk)).sum()
+    # nansum: a group with no population adds nothing
+    C = np.nansum((ti[:, None] * (pik - Pk) ** 2) / (T * (K - 1) * Pk))
     if isinstance(data, GeoDataFrame):
         core_data = data[[data.geometry.name]].join(core_data)
     return C, core_data, groups
