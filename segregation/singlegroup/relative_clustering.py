@@ -57,16 +57,16 @@ def _relative_clustering(data, group_pop_var, total_pop_var, alpha=0.6, beta=0.5
         xi=data[group_pop_var], yi=data[total_pop_var] - data[group_pop_var]
     )
 
-    X = data.xi.sum()
-    Y = data.yi.sum()
+    x = data.xi.to_numpy() / data.xi.sum()
+    y = data.yi.to_numpy() / data.yi.sum()
 
     dist = generate_distance_matrix(data)
 
     np.fill_diagonal(dist, val=np.exp(-((alpha * data.area.values) ** (beta))))
 
     c = 1 - dist.copy()  # proximity matrix
-    Pxx = (data.xi.values * data.xi.values * c).sum() / (X**2)
-    Pyy = (data.yi.values * data.yi.values * c).sum() / (Y**2)
+    Pxx = x @ c @ x
+    Pyy = y @ c @ y
     RCL = (Pxx / Pyy) - 1
 
     if np.isnan(RCL):
