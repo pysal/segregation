@@ -171,3 +171,13 @@ class TestInference:
             iterations_under_null=50,
         )
         np.testing.assert_almost_equal(res.est_sim.mean(), 0.0, decimal=2)
+
+
+def test_evenness_null_without_geometry():
+    df = pd.DataFrame({"a": [10, 40, 25], "b": [30, 5, 25]})
+    df["total"] = df["a"] + df["b"]
+    for index in (Dissim(df, "a", "total"), MultiDissim(df, ["a", "b"])):
+        res = SingleValueTest(
+            index, null_approach="evenness", iterations_under_null=5, n_jobs=1
+        )
+        assert np.isfinite(res.est_sim).all()
