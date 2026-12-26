@@ -52,7 +52,8 @@ def _multi_information_theory(data, groups):
     # The natural logarithm is used, but this could be used with any base following
     # Footnote 3 of pg. 37 of Reardon, Sean F., and Glenn Firebaugh. "Measures of
     # multigroup segregation." Sociological methodology 32.1 (2002): 33-67.
-    E = (Pk * np.log(1 / Pk)).sum()
+    # nansum: a group with no population adds nothing (0 * log(1 / 0) = 0)
+    E = np.nansum(Pk * np.log(1 / Pk))
 
     MIT = np.nansum(ti[:, None] * pik * np.log(pik / Pk)) / (T * E)
     if isinstance(data, GeoDataFrame):
